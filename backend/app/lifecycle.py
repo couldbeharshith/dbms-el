@@ -14,6 +14,11 @@ log = logging.getLogger("dbms-el.lifecycle")
 
 
 def archive_stale_memories(user_id: uuid.UUID) -> int:
+    # No recent observations at all means capture was off or the app was closed. That says
+    # nothing about the user losing interest, so nothing is archived.
+    latest = db.query_one("SELECT max(observed_at) AS t FROM observations WHERE user_id = %s", [user_id])["t"]
+    if latest is None or (datetime.now(timezone.utc) - latest).days >= config.DECAY_PAUSE_IF_INACTIVE_DAYS:
+        return 0
     model = ml.get_decay()
     memories = db.query(
         "SELECT id, importance, created_at, updated_at FROM memories "

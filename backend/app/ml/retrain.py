@@ -18,7 +18,6 @@ from backend.app import config, db
 log = logging.getLogger("dbms-el.retrain")
 
 VOTE_WEIGHT = 5.0
-MIN_VOTES = 4
 _lock = threading.Lock()
 RANKER_FILE = config.MODEL_DIR / "ranker.joblib"
 BASE_FILE = config.MODEL_DIR / "ranker_base.joblib"
@@ -64,10 +63,12 @@ def retrain_ranker(user_id=None) -> dict:
 
     with _lock:
         X_votes, y_votes = fetch_vote_rows(user_id)
-        if len(y_votes) < MIN_VOTES or len(set(y_votes.tolist())) < 2:
-            return {"retrained": False, "votes": int(len(y_votes)),
-                    "reason": f"needs at least {MIN_VOTES} votes with both thumbs up and thumbs down"}
+        if len(y_votes) == 0:
+            return {"retrained": False, "votes": 0, "reason": "no votes yet"}
         base = joblib.load(BASE_FILE) if BASE_FILE.exists() else {"X": np.zeros((0, 3)), "y": np.zeros(0)}
+        if len(base["y"]) == 0 and len(set(y_votes.tolist())) < 2:
+            return {"retrained": False, "votes": int(len(y_votes)),
+                    "reason": "no base training rows, so the votes need both a thumbs up and a thumbs down"}
         model = fit_ranker(base["X"], base["y"], X_votes, y_votes)
         config.MODEL_DIR.mkdir(parents=True, exist_ok=True)
         joblib.dump({"model": model}, RANKER_FILE)

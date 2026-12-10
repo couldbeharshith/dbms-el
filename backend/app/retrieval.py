@@ -16,7 +16,8 @@ CONTEXT_FOOTER = "[End of memory context]"
 
 
 async def rank_memories(user_id: uuid.UUID, query: str, qvec: list[float],
-                        *, apply_gate: bool = True, top_k: int | None = None) -> tuple[list[dict], bool]:
+                        *, apply_gate: bool = True, top_k: int | None = None,
+                        include_archived: bool = False) -> tuple[list[dict], bool]:
     """Candidates by the baseline SQL score, then the ranker. -> (ranked top-K, gate_open).
     With apply_gate=False the gate is skipped (the Train memories tab shows memories regardless)."""
     qlit = db.vec_lit(qvec)
@@ -26,13 +27,13 @@ async def rank_memories(user_id: uuid.UUID, query: str, qvec: list[float],
                1 - (embedding <=> %s::vector) AS sim,
                exp(-extract(epoch from (now() - updated_at)) / 86400.0) AS recency
         FROM memories
-        WHERE user_id = %s AND archived_at IS NULL
+        WHERE user_id = %s AND (archived_at IS NULL OR %s)
         ORDER BY 0.6 * (1 - (embedding <=> %s::vector))
                + 0.25 * importance
                + 0.15 * exp(-extract(epoch from (now() - updated_at)) / 86400.0) DESC
         LIMIT %s
         """,
-        [qlit, user_id, qlit, config.RETRIEVAL_CANDIDATES],
+        [qlit, user_id, include_archived, qlit, config.RETRIEVAL_CANDIDATES],
     )
     gate_open = ml.get_gate().should_inject(query, qvec, candidates)
     if not gate_open and apply_gate:

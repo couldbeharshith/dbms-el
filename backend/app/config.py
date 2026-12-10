@@ -72,6 +72,7 @@ IMPORTANCE_PROMOTE_THRESHOLD = 0.5
 # below this (and are at least DECAY_MIN_AGE_DAYS old) get archived.
 DECAY_ARCHIVE_BELOW = 0.25
 DECAY_MIN_AGE_DAYS = 14
+DECAY_PAUSE_IF_INACTIVE_DAYS = 7  # no archiving when the newest observation is this old
 # Habit detection: enough distinct days, and a time-of-day pattern (Rayleigh test).
 HABIT_MIN_DAYS = 4
 HABIT_MIN_OBSERVATIONS = 5

@@ -30,7 +30,7 @@ async def _show(request: Request, prompt_id: uuid.UUID, text: str, embedding: st
     user = request.app.state.user
     qvec = [float(x) for x in embedding.strip("[]").split(",")]
     ranked, gate_open = await retrieval.rank_memories(
-        user["id"], text, qvec, apply_gate=False, top_k=SHOWN_MEMORIES)
+        user["id"], text, qvec, apply_gate=False, top_k=SHOWN_MEMORIES, include_archived=True)
     votes = {r["memory_id"]: r["vote"] for r in db.query(
         "SELECT memory_id, vote FROM memory_feedback WHERE prompt_id = %s", [prompt_id])}
     return {

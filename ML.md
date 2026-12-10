@@ -169,7 +169,7 @@ SQL fetches 20 candidates, the ranker reorders them, the top 5 are used. Test: 2
 | Feedback | Thumbs up or down per memory (`memory_feedback` table, one row per prompt and memory) |
 | Retrain data | Simulated rows saved in `ranker_base.joblib` + votes at weight 5 |
 | Triggers | Finish button, switching tabs or closing the app, backend startup if a vote is newer than `ranker.joblib` |
-| Minimum | 4 votes with both a thumbs up and a thumbs down |
+| Minimum | None (any vote triggers a retrain; demo setting) |
 | Cost | Under 1 second, no GPU, hot-swapped with no restart |
 
 ---
@@ -217,7 +217,7 @@ SQL fetches 20 candidates, the ranker reorders them, the top 5 are used. Test: 2
 | `HABIT_MAX_P_VALUE` / `HABIT_MIN_CONCENTRATION` | 0.01 / 0.6 | Rayleigh test limits |
 | `RETRIEVAL_CANDIDATES` / `RETRIEVAL_TOP_K` | 20 / 5 | SQL candidates and memories used |
 | `MEMORY_MERGE_SIMILARITY` / `MEMORY_DUPLICATE_SIMILARITY` | 0.70 / 0.88 | Unchanged from before |
-| Ranker vote weight / minimum votes | 5 / 4 | In `ml/retrain.py` |
+| Ranker vote weight | 5 | In `ml/retrain.py` (no minimum vote count) |
 
 ---
 
